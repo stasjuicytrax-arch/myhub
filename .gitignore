@@ -1,0 +1,17 @@
+# Local planning documents and examples include private financial data
+/PRODUCT.md
+/DESIGN.md
+/HANDOFF.md
+/design/screens/
+/design/*.py
+__pycache__/
+*.pyc
+.env*
+*.sqlite*
+*.db
+/backups/
+/exports/
+/private/
+my-hub*.json
+node_modules/
+dist/
