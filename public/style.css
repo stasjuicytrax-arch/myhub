@@ -782,7 +782,7 @@ body:has(.toast:not([hidden])) main.shell { padding-bottom: 110px; }
   .day { min-width: 0; }
   .day-dot { width: 31px; height: 31px; font-size: min(.875rem, 6vw); }
   .mobile-nav button { width: 46px; height: 46px; }
-  .day-navigation input[type=date] { width: 124px; padding-inline: 5px; }
+  .day-navigation input[type=date] { width: 122px; padding-inline: 5px; }
   .day-navigation .text-button { font-size: .875rem; padding-inline: 5px; }
 }
 
