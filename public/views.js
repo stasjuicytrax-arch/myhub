@@ -43,6 +43,11 @@ export const iconButton = (name, label, action, attrs = '') =>
 export const newButton = (type, label, extra = '') =>
   '<button class="text-button" type="button" data-action="new" data-type="' + type + '" ' + extra + '>' + label + '</button>';
 
+export function brand(theme) {
+  const file = theme === 'light' ? 'myhub-light.svg' : 'myhub-dark.svg';
+  return '<img src="./design/assets/' + file + '" width="602" height="160" alt="MyHub">';
+}
+
 export function navigation(page, hidden, theme = 'dark', avatar) {
   const links = Object.entries(sections).map(([id,label]) => '<a href="#' + id + '" ' +
     (page === id ? 'aria-current="page"' : '') + '>' +
@@ -56,7 +61,7 @@ export function navigation(page, hidden, theme = 'dark', avatar) {
     'aria-haspopup="dialog" aria-label="Изменить аватар" title="Изменить аватар"><span class="avatar-inner">' +
     (avatar ? '<img src="' + esc(avatar) + '" alt="">' : icon('user')) + '</span></button>';
   return {
-    header: '<div class="shell header-inner"><a class="brand" href="#overview"><img src="./design/assets/mark.svg" width="44" height="30" alt="">My Hub</a>' +
+    header: '<div class="shell header-inner"><a class="brand" href="#overview">' + brand(theme) + '</a>' +
       '<nav class="desktop-nav" aria-label="Разделы">' + links.join('') + '</nav><div class="header-actions">' +
       iconButton(hidden ? 'eye-off' : 'eye', hidden ? 'Показать суммы' : 'Скрыть суммы', 'privacy', 'aria-pressed="' + hidden + '"') +
       themeButton + iconButton('settings', 'Настройки', 'settings') + add + profileButton + '</div></div>',

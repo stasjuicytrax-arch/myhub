@@ -9,7 +9,8 @@ const files = new Map([
     ['/public/' + name + '.js', ['public/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ['/setup.json', ['private/setup.json', 'application/json; charset=utf-8']],
   ['/design/assets/Manrope.ttf', ['design/assets/Manrope.ttf', 'font/ttf']],
-  ['/design/assets/mark.svg', ['design/assets/mark.svg', 'image/svg+xml']],
+  ...['mark', 'impulse', 'myhub-dark', 'myhub-light'].map(name =>
+    ['/design/assets/' + name + '.svg', ['design/assets/' + name + '.svg', 'image/svg+xml']]),
   ['/design/assets/summit.jpg', ['design/assets/summit.jpg', 'image/jpeg']],
   ['/design/assets/film-grain.png', ['design/assets/film-grain.png', 'image/png']]
 ]);

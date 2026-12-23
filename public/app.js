@@ -1,9 +1,9 @@
 import { localDate, makeState, shiftMonth, summarize, validate, parseMoney } from './domain.js';
 import { read, write } from './storage.js';
 import { animateHero } from './hero.js';
-import { content, esc, financial, kinds, navigation, offsetDays, pagebar, sections } from './views.js';
+import { brand, content, esc, financial, kinds, navigation, offsetDays, pagebar, sections } from './views.js?v=impulse';
 import { billsOptions, decodeAvatar, editAvatar, editForm, entryFromForm, importReview, onboarding, picker,
-  preview, profileForm, settingsForm, shell } from './forms.js';
+  preview, profileForm, settingsForm, shell } from './forms.js?v=impulse';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('#header');
@@ -67,7 +67,7 @@ function render(oldPercent = null) {
   if (month > upper) month = upper;
   main.innerHTML = pagebar(page, month, lower, upper, taskDay, clock) +
     content({state,page,month,today:clock,filter,oldPercent,taskDay});
-  document.title = page === 'overview' ? 'My Hub' : sections[page] + ' · My Hub';
+  document.title = page === 'overview' ? 'MyHub' : sections[page] + ' · MyHub';
   if (oldPercent !== null) animateHero();
 }
 
@@ -248,7 +248,7 @@ async function loadCopy(file) {
   try {
     parsed = JSON.parse(await file.text());
   } catch {
-    throw new Error('Файл не читается. Выбери JSON, скачанный из My Hub.');
+    throw new Error('Файл не читается. Выбери JSON, скачанный из MyHub.');
   }
   const copy = validate(parsed);
   if (copy.avatar) await decodeAvatar(copy.avatar);
@@ -514,7 +514,7 @@ async function init() {
     if (!state) {
       const response = location.hostname === '127.0.0.1' ? await fetch('./setup.json') : null;
       if (!response || response.status === 204 || response.status === 404) {
-        header.innerHTML = '<div class="shell header-inner"><span class="brand"><img src="./design/assets/mark.svg" width="44" height="30" alt="">My Hub</span></div>';
+        header.innerHTML = '<div class="shell header-inner"><span class="brand">' + brand(document.documentElement.dataset.theme) + '</span></div>';
         main.innerHTML = onboarding(today().slice(0,7));
         const input = main.querySelector('#setup-copy');
         main.querySelector('#setup-choose').onclick = () => input.click();

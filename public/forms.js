@@ -1,5 +1,5 @@
 import { parseMoney, summarize } from './domain.js';
-import { categories, esc, financial, iconButton, kinds, money, monthName, taskStatus } from './views.js';
+import { categories, esc, financial, iconButton, kinds, money, monthName, taskStatus } from './views.js?v=impulse';
 import { icon } from './icons.js';
 
 const submit = label => '<button type="submit" class="primary">' + label + '</button>';
@@ -298,7 +298,7 @@ export function importReview(candidate) {
 }
 
 export function onboarding(from) {
-  return '<section class="panel onboarding"><h1>Настрой My Hub</h1>' +
+  return '<section class="panel onboarding"><h1>Настрой MyHub</h1>' +
     '<p class="quiet">Укажи цель по долгу и месячный бюджет. Первую запись можно добавить сразу после настройки.</p>' +
     '<form id="setup-form"><div class="form-grid">' +
     input('debt','Текущий долг, ₽','','inputmode="decimal" required') +
@@ -306,7 +306,7 @@ export function onboarding(from) {
     '</div>' + input('start','Начало плана',from,'type="month" required') +
     '<div class="form-grid">' + input('goal','Цель на жизнь, ₽','','inputmode="decimal" required') +
     input('limit','Лимит на жизнь, ₽','','inputmode="decimal" required') + '</div>' + error +
-    '<div class="form-actions">' + submit('Открыть My Hub') + '</div></form>' +
+    '<div class="form-actions">' + submit('Открыть MyHub') + '</div></form>' +
     '<div class="backup-section"><h3>Уже есть данные?</h3>' +
     '<button type="button" class="secondary" id="setup-choose">Загрузить копию JSON</button>' +
     '<input type="file" id="setup-copy" accept=".json,application/json" hidden>' +
