@@ -23,6 +23,143 @@ export function shell(title, body) {
     title + '</h2>' + iconButton('close', 'Закрыть', 'close') + '</div>' + body + '</div>';
 }
 
+export function profileForm() {
+  const adjust = (name, label, value, min, max) => input(name, label, value,
+    'type="range" min="' + min + '" max="' + max + '"');
+  return shell('Аватар', '<form id="profile-form">' +
+    '<div class="avatar-placeholder" aria-hidden="true">' + icon('user') + '</div>' +
+    '<canvas class="avatar-preview" width="384" height="384" role="img" aria-label="Предпросмотр аватара" hidden></canvas>' +
+    '<div class="avatar-controls"><input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp" hidden>' +
+    '<button type="button" class="secondary" id="avatar-choose">Выбрать фото</button>' +
+    '<button type="button" class="text-button danger" id="avatar-remove" hidden>Удалить</button></div>' +
+    '<p class="quiet" id="avatar-help" role="status">JPG, PNG или WebP до 20 МБ. Фото останется в браузере и резервной копии.</p>' +
+    '<div class="avatar-adjust" hidden>' + adjust('zoom', 'Масштаб', 100, 100, 300) +
+    adjust('horizontal', 'По горизонтали', 50, 0, 100) + adjust('vertical', 'По вертикали', 50, 0, 100) + '</div>' +
+    error + '<div class="form-actions">' + button('close', 'Отмена') +
+    '<button type="submit" class="primary" disabled>Сохранить</button></div></form>');
+}
+
+export async function decodeAvatar(url) {
+  const image = new Image();
+  image.src = url;
+  try {
+    await image.decode();
+  } catch {
+    throw new Error('Не удалось прочитать аватар. Выбери другое фото.');
+  }
+  if (image.naturalWidth !== 384 || image.naturalHeight !== 384) {
+    throw new Error('Аватар в копии имеет неверный размер.');
+  }
+  return image;
+}
+
+export function editAvatar(form, saved, markChanged) {
+  const canvas = form.querySelector('canvas');
+  const context = canvas.getContext('2d');
+  const placeholder = form.querySelector('.avatar-placeholder');
+  const sliders = form.querySelector('.avatar-adjust');
+  const choose = form.querySelector('#avatar-choose');
+  const remove = form.querySelector('#avatar-remove');
+  const save = form.querySelector('button[type=submit]');
+  const file = form.querySelector('#avatar-file');
+  const help = form.querySelector('#avatar-help');
+  const helpText = help.textContent;
+  const notice = form.querySelector('#form-error');
+  const { zoom, horizontal, vertical } = form.elements;
+  let photo;
+  let loading = false;
+  let modified = false;
+
+  function draw() {
+    const side = Math.min(photo.width, photo.height) * 100 / zoom.valueAsNumber;
+    const left = (photo.width - side) * horizontal.valueAsNumber / 100;
+    const top = (photo.height - side) * vertical.valueAsNumber / 100;
+    context.fillStyle = '#F6F7F4';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(photo, left, top, side, side, 0, 0, canvas.width, canvas.height);
+    horizontal.disabled = side >= photo.width;
+    vertical.disabled = side >= photo.height;
+    zoom.setAttribute('aria-valuetext', zoom.value + '%');
+  }
+
+  function refresh() {
+    placeholder.hidden = Boolean(photo);
+    canvas.hidden = sliders.hidden = !photo;
+    remove.hidden = !photo && !(saved && !modified);
+    choose.disabled = remove.disabled = loading;
+    save.disabled = loading || !modified;
+    help.textContent = loading ? 'Открываю фото…' : helpText;
+    choose.textContent = photo ? 'Заменить фото' : 'Выбрать фото';
+    sliders.inert = loading;
+  }
+
+  function change() {
+    modified = true;
+    markChanged();
+    notice.hidden = true;
+    refresh();
+  }
+
+  async function load(upload) {
+    loading = true;
+    notice.hidden = true;
+    refresh();
+    try {
+      if (upload && (!['image/jpeg','image/webp','image/png'].includes(upload.type) ||
+          upload.size > 20 * 1024 * 1024)) {
+        throw new Error('Выбери JPG, PNG или WebP размером до 20 МБ.');
+      }
+      const source = upload ? await createImageBitmap(upload) : await decodeAvatar(saved);
+      if (!form.isConnected) {
+        source.close?.();
+        return;
+      }
+      photo?.close?.();
+      photo = source;
+      zoom.value = 100;
+      horizontal.value = vertical.value = 50;
+      draw();
+      if (upload) change();
+    } catch (issue) {
+      notice.hidden = false;
+      notice.textContent = issue instanceof DOMException ? 'Не удалось прочитать фото. Выбери другое изображение.' : issue.message;
+    } finally {
+      loading = false;
+      refresh();
+      if (form.isConnected && (upload || !form.closest('dialog').contains(document.activeElement))) {
+        choose.focus({preventScroll:true});
+      }
+    }
+  }
+
+  choose.setAttribute('aria-describedby', 'avatar-help form-error');
+  choose.onclick = () => file.click();
+  file.onchange = () => {
+    const upload = file.files[0];
+    file.value = '';
+    if (upload) load(upload);
+  };
+  sliders.oninput = () => {
+    draw();
+    change();
+  };
+  remove.onclick = () => {
+    photo?.close?.();
+    photo = null;
+    change();
+    choose.focus({preventScroll:true});
+  };
+  if (saved) load();
+  return {
+    value() {
+      if (loading || !modified) throw new Error('Выбери фото или измени кадрирование.');
+      return photo ? canvas.toDataURL('image/jpeg', 0.9) : undefined;
+    },
+    dispose() { photo?.close?.(); }
+  };
+}
+
 export function picker() {
   const options = Object.entries(kinds).map(([id, kind]) =>
     '<button type="button" data-action="new" data-type="' + id + '">' +

@@ -184,6 +184,11 @@ function applyEntry(balance, entry) {
 export function validate(state) {
   require(isObject(state) && state.version === 1 && typeof state.hide === 'boolean' &&
     Array.isArray(state.entries), 'Формат данных My Hub не поддерживается.');
+  require(state.theme === undefined || state.theme === 'dark' || state.theme === 'light',
+    'Проверьте выбранную тему оформления.');
+  require(state.avatar === undefined || (isText(state.avatar, 600_000, true) &&
+    /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(state.avatar)),
+    'Аватар в копии повреждён.');
   require(state.nextGoal === undefined || isText(state.nextGoal, 500),
     'Сократите название следующей цели.');
   validateConfig(state.config);

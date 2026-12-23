@@ -5,12 +5,12 @@ const port = 4173;
 const files = new Map([
   ['/', ['public/index.html', 'text/html; charset=utf-8']],
   ['/style.css', ['public/style.css', 'text/css; charset=utf-8']],
-  ...['app', 'views', 'forms', 'domain', 'storage', 'hero', 'icons'].map(name =>
+  ...['app', 'views', 'forms', 'domain', 'storage', 'hero', 'icons', 'profile'].map(name =>
     ['/' + name + '.js', ['public/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ['/setup.json', ['private/setup.json', 'application/json; charset=utf-8']],
   ['/assets/Manrope.ttf', ['design/assets/Manrope.ttf', 'font/ttf']],
   ['/assets/mark.svg', ['design/assets/mark.svg', 'image/svg+xml']],
-  ['/assets/ridge.png', ['design/assets/ridge.png', 'image/png']],
+  ['/assets/summit.jpg', ['design/assets/summit.jpg', 'image/jpeg']],
   ['/assets/film-grain.png', ['design/assets/film-grain.png', 'image/png']]
 ]);
 
@@ -18,7 +18,7 @@ createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   res.setHeader('Cache-Control', 'no-cache');
   if (req.headers.host !== '127.0.0.1:' + port || req.headers['sec-fetch-site'] === 'cross-site') {
     res.writeHead(403).end();

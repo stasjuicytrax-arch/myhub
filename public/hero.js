@@ -1,10 +1,10 @@
-const checkpoints = [
-  [552, 323],
-  [649, 272],
-  [754, 254],
-  [819, 193],
-  [934, 155],
-  [1003, 61],
+// The trail follows the snow line of the Matterhorn in the 1200 × 380 crop.
+const stages = [
+  { x: 776, y: 322, label: [-46, -3], path: 'M705 383 C728 353 779 368 765 345 Q754 329 776 322' },
+  { x: 862, y: 274, label: [46, 0], path: 'M776 322 C795 312 840 323 822 301 S848 288 862 274' },
+  { x: 834, y: 210, label: [-45, -2], path: 'M862 274 C878 255 813 254 847 239 S817 226 834 210' },
+  { x: 917, y: 152, label: [42, 0], path: 'M834 210 C856 194 910 204 892 183 S909 168 917 152' },
+  { x: 895, y: 70, label: [43, 0], path: 'M917 152 C933 124 883 139 903 116 S901 89 895 70' },
 ];
 const shortMonths = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
 const currency = new Intl.NumberFormat('ru-RU', {
@@ -22,65 +22,48 @@ function escape(value) {
   })[char]);
 }
 
-const route = checkpoints.slice(1).reduce((path, [x, y], i) => {
-  const [prevX, prevY] = checkpoints[i];
-  const third = (x - prevX) / 3;
-  return path + ' C ' + (prevX + third) + ' ' + prevY + ', ' + (x - third) + ' ' + y + ', ' + x + ' ' + y;
-}, 'M ' + checkpoints[0].join(' '));
-
 function clamp(percent) {
   return Math.max(0, Math.min(100, percent));
 }
 
-function lastVisibleX(percent, thresholds) {
-  if (percent === 0) return 0;
-  if (percent === 100) return checkpoints.at(-1)[0] + 8;
-  const index = thresholds.findIndex(value => percent < value);
-  const previous = thresholds[index - 1] ?? 0;
-  const fraction = (percent - previous) / (thresholds[index] - previous);
-  const left = checkpoints[index][0];
-  const right = checkpoints[index + 1][0];
-  return left + (right - left) * fraction;
+function fractionAt(percent, index, thresholds) {
+  const prior = thresholds[index - 1] ?? 0;
+  return clamp((percent - prior) * 100 / (thresholds[index] - prior));
 }
 
 function terrain(percent, oldPercent, mobile, hidden, thresholds, labels) {
-  const key = mobile ? 'mobile' : 'desktop';
-  const geometry = mobile ? '520 0 680 340' : '0 0 1200 340';
-  const points = checkpoints.slice(1).map(([x, y], i) => {
-    const reached = percent >= thresholds[i];
-    const point = reached
-      ? '<circle r="13" class="route-complete"/><path d="m-5 0 4 4 7-8" class="route-check"/>'
-      : '<circle r="8" class="route-point"/><circle r="2.7" class="route-center"/>';
-    const label = mobile ? '' :
-      '<rect x="-22" y="17" width="44" height="24" rx="12" class="route-label-bg"/>' +
-      '<text y="29" class="route-label">' + labels[i] + '</text>';
-    const scale = mobile ? ' scale(1.35)' : '';
-    return '<g transform="translate(' + x + ' ' + y + ')' + scale + '">' + point + label + '</g>';
+  const geometry = mobile ? '510 0 690 380' : '0 0 1200 380';
+  const lines = stages.map(({path}, i) => {
+    const part = fractionAt(percent, i, thresholds);
+    const previous = oldPercent === null ? part : fractionAt(oldPercent, i, thresholds);
+    const reveal = previous < part ? ' data-hero-reveal="' + (100 - previous) + '"' : '';
+    return '<path class="route-shadow" d="' + path + '"/><path class="route-pending" d="' + path + '"/>' +
+      (part ? '<path class="route-paid" pathLength="100" stroke-dasharray="100" stroke-dashoffset="' +
+        (100 - part) + '" d="' + path + '"' + reveal + '/>' : '');
   }).join('');
-  const reveal = oldPercent != null && oldPercent < percent;
-  const animation = reveal ? ' data-hero-reveal="' + lastVisibleX(oldPercent, thresholds) + '"' : '';
-  const gradients = mobile ? '<linearGradient id="route-sky" x2="0" y2="1"><stop stop-color="#ECF5FF"/><stop offset="1" stop-color="#ECF5FF" stop-opacity="0"/></linearGradient>' : '';
-  const sky = mobile ? '<rect x="520" y="0" width="680" height="100" fill="url(#route-sky)"/>' : '';
-  const flagScale = mobile ? ' scale(1.3)' : '';
-  const flag = '<g transform="translate(1003 61)' + flagScale + '">' +
-    '<path d="M0-1V-35" class="route-pole"/><path d="M0-35l25 7-25 8z" class="route-flag"/></g>';
-  const visual = hidden ? '' :
-    '<g stroke-linecap="round">' +
-      '<path d="' + route + '" class="route-pending-underlay"/>' +
-      '<path d="' + route + '" class="route-pending"/>' +
-      '<g clip-path="url(#route-paid-' + key + ')">' +
-        '<path d="' + route + '" class="route-paid-underlay"/>' +
-        '<path d="' + route + '" class="route-paid"/>' +
-      '</g>' +
-      flag +
-      points +
-    '</g>';
-  return '<svg class="hero-art hero-art-' + key + '" viewBox="' + geometry + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
-    '<defs>' + gradients + '<clipPath id="route-paid-' + key + '">' +
-      '<rect y="0" height="340" width="' + lastVisibleX(percent, thresholds) + '"' + animation + '/>' +
-    '</clipPath></defs>' +
-    '<image href="/assets/ridge.png" x="0" y="0" width="1200" height="340" preserveAspectRatio="none"/>' +
-    sky + visual + '</svg>';
+  const points = stages.map(({x, y, label}, i) => {
+    const reached = percent >= thresholds[i];
+    const current = !reached && percent >= (thresholds[i - 1] || 0);
+    const symbol = reached
+      ? '<circle r="12" class="route-complete"/><path d="m-5 0 4 4 7-8" class="route-check"/>'
+      : '<circle r="7" class="route-point"/><circle r="2.5" class="route-center"/>';
+    const caption = mobile ? '' :
+      '<g transform="translate(' + label.join(' ') + ')"><rect x="-24" y="-12" width="48" height="24" rx="12" class="route-label-bg"/>' +
+      '<text class="route-label">' + labels[i] + '</text></g>';
+    const active = current ? ' class="route-current"' : '';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + (mobile ? 1.4 : 1) + ')"' + active + '>' +
+      symbol + caption + '</g>';
+  }).join('');
+  const flag = '<g transform="translate(895 70)"><path d="M0 0V-40" class="route-pole"/>' +
+    '<path d="M0-40q8-5 18-1t16-2l-5 10 5 7q-8 6-16 2t-18 1z" class="route-flag"/></g>';
+  const fade = mobile ?
+    '<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--hero)"/>' +
+    '<stop offset="1" stop-color="var(--hero)" stop-opacity="0"/></linearGradient></defs>' +
+    '<rect x="510" y="0" width="690" height="100" fill="url(#sky)"/>' : '';
+  return '<svg class="hero-art hero-art-' + (mobile ? 'mobile' : 'desktop') +
+    '" viewBox="' + geometry + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    '<image href="/assets/summit.jpg" x="433" y="0" width="1006" height="658" class="summit"/>' + fade +
+    (hidden ? '' : '<g stroke-linecap="round">' + lines + flag + points + '</g>') + '</svg>';
 }
 
 export function hero(summary, month, hidden, nextGoal, oldPercent = null) {
@@ -103,9 +86,8 @@ export function hero(summary, month, hidden, nextGoal, oldPercent = null) {
   const labels = usesMonths
     ? thresholds.map((_, i) => shortMonths[(startIndex + i) % 12])
     : thresholds.map(value => value + '%');
-  const progress = thresholds.map((end, i) => {
-    const beginning = thresholds[i - 1] ?? 0;
-    const part = clamp((percent - beginning) * 100 / (end - beginning));
+  const progress = thresholds.map((_, i) => {
+    const part = fractionAt(percent, i, thresholds);
     return '<span><i style="width:' + part + '%"></i></span>';
   }).join('');
   const scale = hidden
@@ -145,7 +127,7 @@ export function animateHero(root = document) {
     const bounds = art.getBoundingClientRect();
     if (!bounds.height || bounds.top >= innerHeight || bounds.bottom <= 0) continue;
     const animation = rect.animate(
-      [{ width: rect.dataset.heroReveal + 'px' }, { width: rect.getAttribute('width') + 'px' }],
+      [{ strokeDashoffset: rect.dataset.heroReveal }, { strokeDashoffset: rect.getAttribute('stroke-dashoffset') }],
       { duration: 480, easing: 'cubic-bezier(.16,1,.3,1)' },
     );
     const observer = new IntersectionObserver(([entry]) => {

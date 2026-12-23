@@ -1,4 +1,7 @@
 const paths = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+  moon: '<path d="M20.7 14.6A9 9 0 0 1 9.4 3.3 9 9 0 1 0 20.7 14.6Z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
   money: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M21.5 10h-6a2 2 0 0 0 0 4h6"/>',
   sport: '<path d="m6 18 12-12M3 16l5 5M4 13l7 7M13 4l7 7M16 3l5 5"/>',

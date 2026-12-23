@@ -43,17 +43,23 @@ export const iconButton = (name, label, action, attrs = '') =>
 export const newButton = (type, label, extra = '') =>
   '<button class="text-button" type="button" data-action="new" data-type="' + type + '" ' + extra + '>' + label + '</button>';
 
-export function navigation(page, hidden) {
+export function navigation(page, hidden, theme = 'dark', avatar) {
   const links = Object.entries(sections).map(([id,label]) => '<a href="#' + id + '" ' +
     (page === id ? 'aria-current="page"' : '') + '>' +
     '<span class="nav-icon">' + icon(glyph[id]) + '</span><span>' + label + '</span></a>');
   const add = '<button type="button" class="primary add-button" data-action="add" aria-label="Добавить запись">' +
     icon('plus') + '<span>Добавить</span></button>';
+  const themeLabel = theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+  const themeButton = '<button type="button" class="icon-button theme-toggle" data-action="theme" aria-label="' +
+    themeLabel + '" title="' + themeLabel + '">' + icon(theme === 'dark' ? 'sun' : 'moon') + '</button>';
+  const profileButton = '<button type="button" class="icon-button avatar-button" data-action="profile" ' +
+    'aria-haspopup="dialog" aria-label="Изменить аватар" title="Изменить аватар"><span class="avatar-inner">' +
+    (avatar ? '<img src="' + esc(avatar) + '" alt="">' : icon('user')) + '</span></button>';
   return {
     header: '<div class="shell header-inner"><a class="brand" href="#overview"><img src="/assets/mark.svg" width="44" height="30" alt="">My Hub</a>' +
       '<nav class="desktop-nav" aria-label="Разделы">' + links.join('') + '</nav><div class="header-actions">' +
       iconButton(hidden ? 'eye-off' : 'eye', hidden ? 'Показать суммы' : 'Скрыть суммы', 'privacy', 'aria-pressed="' + hidden + '"') +
-      iconButton('settings', 'Настройки', 'settings') + add + '</div></div>',
+      themeButton + iconButton('settings', 'Настройки', 'settings') + add + profileButton + '</div></div>',
     mobile: [...links.slice(0, 2), add, links[4], ...links.slice(2, 4)].join('')
   };
 }

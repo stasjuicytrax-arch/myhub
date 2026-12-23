@@ -2,7 +2,8 @@ import { localDate, makeState, shiftMonth, summarize, validate, parseMoney } fro
 import { read, write } from './storage.js';
 import { animateHero } from './hero.js';
 import { content, esc, financial, kinds, navigation, offsetDays, pagebar, sections } from './views.js';
-import { billsOptions, editForm, entryFromForm, importReview, onboarding, picker, preview, settingsForm, shell } from './forms.js';
+import { billsOptions, decodeAvatar, editAvatar, editForm, entryFromForm, importReview, onboarding, picker,
+  preview, profileForm, settingsForm, shell } from './forms.js';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('#header');
@@ -18,6 +19,8 @@ let taskDay = today();
 let filter = 'all';
 let page;
 let navKey;
+let navAvatar;
+let avatarEditor;
 let draft;
 let candidate;
 let busy = false;
@@ -34,19 +37,27 @@ function route() {
 
 function render(oldPercent = null) {
   page = route();
-  const key = page + ':' + state.hide;
-  if (navKey !== key) {
+  const theme = state.theme || 'dark';
+  const key = page + ':' + state.hide + ':' + theme;
+  if (navKey !== key || navAvatar !== state.avatar) {
+    if (!navKey || document.documentElement.dataset.theme !== theme) {
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#141514' : '#F6F7F4';
+      try {
+        localStorage.setItem('my-hub-theme', theme);
+      } catch {
+        // The preference remains available in IndexedDB when localStorage is blocked.
+      }
+    }
     const active = document.activeElement;
     const focusAction = active?.dataset.action;
-    const activeInNav = header.contains(active) || mobile.contains(active);
-    const nav = navigation(page, state.hide);
+    const activeNav = header.contains(active) ? header : mobile.contains(active) ? mobile : null;
+    const nav = navigation(page, state.hide, theme, state.avatar);
     header.innerHTML = nav.header;
     mobile.innerHTML = nav.mobile;
     navKey = key;
-    if (activeInNav && focusAction) {
-      (matchMedia('(max-width:680px)').matches ? mobile : header).querySelector(
-        '[data-action="' + focusAction + '"]')?.focus({ preventScroll: true });
-    }
+    navAvatar = state.avatar;
+    if (focusAction) activeNav?.querySelector('[data-action="' + focusAction + '"]')?.focus({ preventScroll: true });
   }
   const lower = state.entries.reduce((min, e) => e.type !== 'task' && e.date.slice(0,7) < min ? e.date.slice(0,7) : min, state.config.start);
   const maxPlan = shiftMonth(state.config.start, state.config.plan.length - 1);
@@ -67,7 +78,7 @@ function show(markup) {
     opener = document.activeElement;
     dialog.showModal();
   }
-  const first = dialog.querySelector(matchMedia('(max-width:680px)').matches
+  const first = dialog.querySelector('#avatar-choose') || dialog.querySelector(matchMedia('(max-width:680px)').matches
     ? '.action-list button'
     : 'input:not([type=hidden]):not([type=file]), textarea, .action-list button');
   (first || dialog.querySelector('button'))?.focus({ preventScroll: true });
@@ -81,6 +92,8 @@ function close(force = false) {
   dirty = false;
   draft = null;
   candidate = null;
+  avatarEditor?.dispose();
+  avatarEditor = null;
   dialog.close();
   dialog.replaceChildren();
   if (opener?.isConnected) opener.focus({preventScroll:true});
@@ -241,6 +254,8 @@ async function inspectImport(file) {
       throw new Error('Файл не читается. Выбери JSON, скачанный из My Hub.');
     }
     candidate = validate(parsed);
+    if (candidate.avatar) await decodeAvatar(candidate.avatar);
+    if (!errorNode.isConnected) return;
     show(importReview(candidate));
   } catch (error) {
     errorNode.hidden = false;
@@ -257,6 +272,15 @@ document.addEventListener('click', async event => {
   switch (action) {
     case 'add': show(picker()); break;
     case 'settings': openSettings(); break;
+    case 'theme': {
+      const theme = state.theme === 'light' ? 'dark' : 'light';
+      await commit({...state,theme}, theme === 'light' ? 'Светлая тема' : 'Тёмная тема', {undo:false});
+      break;
+    }
+    case 'profile':
+      show(profileForm());
+      avatarEditor = editAvatar(dialog.querySelector('#profile-form'), state.avatar, () => { dirty = true; });
+      break;
     case 'close': close(); break;
     case 'privacy': await commit({...state,hide:!state.hide}, state.hide ? 'Суммы видны' : 'Суммы скрыты', {undo:false}); break;
     case 'previous':
@@ -425,6 +449,12 @@ dialog.addEventListener('submit', async event => {
       } else {
         await commit(next,message,{selected:entry.date.slice(0,7),animate:entry.type === 'payment'});
       }
+    } else if (form.id === 'profile-form') {
+      const avatar = avatarEditor.value();
+      const next = {...state};
+      if (avatar) next.avatar = avatar;
+      else delete next.avatar;
+      await commit(next, avatar ? 'Аватар сохранён' : 'Аватар удалён');
     } else if (form.id === 'settings-form') {
       await commit(saveSettings(form),'Настройки сохранены');
     } else if (form.id === 'import-form' && candidate) {
