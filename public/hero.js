@@ -62,7 +62,7 @@ function terrain(percent, oldPercent, mobile, hidden, thresholds, labels) {
     '<rect x="510" y="0" width="690" height="100" fill="url(#sky)"/>' : '';
   return '<svg class="hero-art hero-art-' + (mobile ? 'mobile' : 'desktop') +
     '" viewBox="' + geometry + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
-    '<image href="/assets/summit.jpg" x="433" y="0" width="1006" height="658" class="summit"/>' + fade +
+    '<image href="./design/assets/summit.jpg" x="433" y="0" width="1006" height="658" class="summit"/>' + fade +
     (hidden ? '' : '<g stroke-linecap="round">' + lines + flag + points + '</g>') + '</svg>';
 }
 

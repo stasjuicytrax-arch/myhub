@@ -1,6 +1,6 @@
 @font-face {
   font-family: Manrope;
-  src: url('/assets/Manrope.ttf') format('truetype');
+  src: url('../design/assets/Manrope.ttf') format('truetype');
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
@@ -79,8 +79,8 @@ body::before {
   inset: 0;
   z-index: 15;
   pointer-events: none;
-  background: url('/assets/film-grain.png') repeat;
-  opacity: .14;
+  background: url('../design/assets/film-grain.png') repeat;
+  opacity: .10;
 }
 
 :where(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; }
@@ -777,7 +777,7 @@ body:has(.toast:not([hidden])) main.shell { padding-bottom: 110px; }
 
 @media (max-width: 680px) {
   :root { --edge: 16px; }
-  body::before { opacity: .12; background-size: 112px; }
+  body::before { opacity: .08; background-size: 112px; }
   main.shell { padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 35px); }
   .header-inner { min-height: 71px; }
   .header-actions { margin-block: 0; gap: 0; }

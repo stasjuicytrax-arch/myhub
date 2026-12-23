@@ -306,5 +306,9 @@ export function onboarding(from) {
     '</div>' + input('start','Начало плана',from,'type="month" required') +
     '<div class="form-grid">' + input('goal','Цель на жизнь, ₽','','inputmode="decimal" required') +
     input('limit','Лимит на жизнь, ₽','','inputmode="decimal" required') + '</div>' + error +
-    '<div class="form-actions">' + submit('Открыть My Hub') + '</div></form></section>';
+    '<div class="form-actions">' + submit('Открыть My Hub') + '</div></form>' +
+    '<div class="backup-section"><h3>Уже есть данные?</h3>' +
+    '<button type="button" class="secondary" id="setup-choose">Загрузить копию JSON</button>' +
+    '<input type="file" id="setup-copy" accept=".json,application/json" hidden>' +
+    '<p class="error" role="alert" id="setup-error" hidden></p></div></section>';
 }

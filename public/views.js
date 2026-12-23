@@ -56,7 +56,7 @@ export function navigation(page, hidden, theme = 'dark', avatar) {
     'aria-haspopup="dialog" aria-label="Изменить аватар" title="Изменить аватар"><span class="avatar-inner">' +
     (avatar ? '<img src="' + esc(avatar) + '" alt="">' : icon('user')) + '</span></button>';
   return {
-    header: '<div class="shell header-inner"><a class="brand" href="#overview"><img src="/assets/mark.svg" width="44" height="30" alt="">My Hub</a>' +
+    header: '<div class="shell header-inner"><a class="brand" href="#overview"><img src="./design/assets/mark.svg" width="44" height="30" alt="">My Hub</a>' +
       '<nav class="desktop-nav" aria-label="Разделы">' + links.join('') + '</nav><div class="header-actions">' +
       iconButton(hidden ? 'eye-off' : 'eye', hidden ? 'Показать суммы' : 'Скрыть суммы', 'privacy', 'aria-pressed="' + hidden + '"') +
       themeButton + iconButton('settings', 'Настройки', 'settings') + add + profileButton + '</div></div>',

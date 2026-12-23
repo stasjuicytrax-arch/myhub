@@ -3,15 +3,15 @@ import { readFile } from 'node:fs/promises';
 
 const port = 4173;
 const files = new Map([
-  ['/', ['public/index.html', 'text/html; charset=utf-8']],
-  ['/style.css', ['public/style.css', 'text/css; charset=utf-8']],
+  ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/public/style.css', ['public/style.css', 'text/css; charset=utf-8']],
   ...['app', 'views', 'forms', 'domain', 'storage', 'hero', 'icons', 'profile'].map(name =>
-    ['/' + name + '.js', ['public/' + name + '.js', 'text/javascript; charset=utf-8']]),
+    ['/public/' + name + '.js', ['public/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ['/setup.json', ['private/setup.json', 'application/json; charset=utf-8']],
-  ['/assets/Manrope.ttf', ['design/assets/Manrope.ttf', 'font/ttf']],
-  ['/assets/mark.svg', ['design/assets/mark.svg', 'image/svg+xml']],
-  ['/assets/summit.jpg', ['design/assets/summit.jpg', 'image/jpeg']],
-  ['/assets/film-grain.png', ['design/assets/film-grain.png', 'image/png']]
+  ['/design/assets/Manrope.ttf', ['design/assets/Manrope.ttf', 'font/ttf']],
+  ['/design/assets/mark.svg', ['design/assets/mark.svg', 'image/svg+xml']],
+  ['/design/assets/summit.jpg', ['design/assets/summit.jpg', 'image/jpeg']],
+  ['/design/assets/film-grain.png', ['design/assets/film-grain.png', 'image/png']]
 ]);
 
 createServer(async (req, res) => {

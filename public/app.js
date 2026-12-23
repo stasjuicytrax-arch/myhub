@@ -242,24 +242,52 @@ function exportData() {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+async function loadCopy(file) {
+  if (file.size > 20 * 1024 * 1024) throw new Error('Выбери JSON размером до 20 МБ.');
+  let parsed;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    throw new Error('Файл не читается. Выбери JSON, скачанный из My Hub.');
+  }
+  const copy = validate(parsed);
+  if (copy.avatar) await decodeAvatar(copy.avatar);
+  return copy;
+}
+
 async function inspectImport(file) {
   if (!file) return;
   const errorNode = dialog.querySelector('#import-error');
   try {
-    if (file.size > 20 * 1024 * 1024) throw new Error('Выбери JSON размером до 20 МБ.');
-    let parsed;
-    try {
-      parsed = JSON.parse(await file.text());
-    } catch {
-      throw new Error('Файл не читается. Выбери JSON, скачанный из My Hub.');
-    }
-    candidate = validate(parsed);
-    if (candidate.avatar) await decodeAvatar(candidate.avatar);
+    candidate = await loadCopy(file);
     if (!errorNode.isConnected) return;
     show(importReview(candidate));
   } catch (error) {
     errorNode.hidden = false;
     errorNode.textContent = error.message;
+  }
+}
+
+async function setupFromCopy(input) {
+  const file = input.files[0];
+  if (!file || busy || state) return;
+  input.value = '';
+  const error = main.querySelector('#setup-error');
+  const button = main.querySelector('#setup-choose');
+  busy = button.disabled = true;
+  try {
+    const copy = await loadCopy(file);
+    await write(copy, null);
+    await init();
+    main.focus();
+  } catch (issue) {
+    if (issue.code === 'CONFLICT') await init();
+    else {
+      error.textContent = issue.message;
+      error.hidden = false;
+    }
+  } finally {
+    busy = button.disabled = false;
   }
 }
 
@@ -484,10 +512,13 @@ async function init() {
   try {
     state = await read();
     if (!state) {
-      const response = await fetch('/setup.json');
-      if (response.status === 204 || response.status === 404) {
-        header.innerHTML = '<div class="shell header-inner"><span class="brand"><img src="/assets/mark.svg" width="44" height="30" alt="">My Hub</span></div>';
+      const response = location.hostname === '127.0.0.1' ? await fetch('./setup.json') : null;
+      if (!response || response.status === 204 || response.status === 404) {
+        header.innerHTML = '<div class="shell header-inner"><span class="brand"><img src="./design/assets/mark.svg" width="44" height="30" alt="">My Hub</span></div>';
         main.innerHTML = onboarding(today().slice(0,7));
+        const input = main.querySelector('#setup-copy');
+        main.querySelector('#setup-choose').onclick = () => input.click();
+        input.onchange = () => setupFromCopy(input);
         return;
       }
       if (!response.ok) throw new Error('Файл начальных настроек недоступен.');
